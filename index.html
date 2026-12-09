@@ -469,19 +469,19 @@ tbody tr.hidden{display:none}
 .wb-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:6px}
 .wb-title{font-size:1.02rem;font-weight:600;color:var(--ink-500)}
 .wb-sub{font-size:0.8rem;color:var(--ink-400)}
-.wb-list{display:flex;flex-direction:column}
-.wb-row{display:grid;grid-template-columns:150px 1fr 112px;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border)}
+.wb-list{display:flex;flex-direction:column;overflow-x:auto}
+.wb-row{display:grid;grid-template-columns:150px minmax(48px,1fr) auto auto;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border);min-width:0}
 .wb-row:last-child{border-bottom:none}
 .wb-name{display:flex;align-items:center;gap:8px;font-size:0.86rem;font-weight:500;color:var(--ink-500);min-width:0}
 .wb-dot{width:9px;height:9px;border-radius:2px;flex:0 0 auto;background:var(--vc,#5b6b7a)}
 .wb-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wb-track{position:relative;height:10px;background:var(--surface-2);border-radius:999px;overflow:hidden}
 .wb-fill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:var(--vc,#5b6b7a);opacity:.85;transition:width .6s cubic-bezier(.22,1,.36,1)}
-.wb-meta{text-align:right;font-size:0.78rem;color:var(--ink-400);white-space:nowrap}
+.wb-meta{text-align:right;font-size:0.78rem;color:var(--ink-400);white-space:nowrap;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;max-width:280px}
 .wb-meta b{color:var(--ink-500);font-weight:600}
 .wb-meta .amt{color:var(--accent)}
 /* U2：本期中标数与新进厂商标记 */
-.wb-cur{margin-left:6px;padding:1px 7px;border-radius:999px;font-size:.7rem;font-weight:600;color:var(--ink-400);background:var(--surface-2);border:1px solid var(--border);white-space:nowrap}
+.wb-cur{justify-self:end;margin-left:0;padding:1px 7px;border-radius:999px;font-size:.7rem;font-weight:600;color:var(--ink-400);background:var(--surface-2);border:1px solid var(--border);white-space:nowrap}
 .wb-cur.is-new{color:var(--clay);background:var(--clay-soft);border-color:transparent}
 
 #bidsTable tbody tr{box-shadow:inset 3px 0 0 var(--vc,transparent);border-bottom:1px solid var(--border);transition:background .2s ease}
@@ -622,7 +622,9 @@ tr.row-open .proj-text{-webkit-line-clamp:unset;overflow:visible}
 
 @media(max-width:640px){
   .tldr-stats .tldr-stat{flex-basis:calc(50% - 8px)}
-  .wb-row{grid-template-columns:108px 1fr 84px;gap:8px}
+  .wb-row{grid-template-columns:96px minmax(40px,1fr);gap:4px 8px;align-items:center}
+.wb-meta{grid-column:1/-1;text-align:right;max-width:none}
+.wb-cur{grid-column:1/-1;justify-self:end}
   .wb-title{font-size:0.95rem}
   #bidsTable{min-width:640px}
 }
@@ -2812,10 +2814,11 @@ function renderWarBoard(){
     const curTag = cc > 0
       ? `<span class="wb-cur${isNew?' is-new':''}">${isNew?'新进':''}${cc}单${cAmt>0?' '+Math.round(cAmt).toLocaleString()+'万':''}</span>`
       : '';
-    return `<div class="wb-row${extra}" style="--vc:${color}" onclick="focusVendor('${escapeHtml(r.name)}')" title="点击筛选 ${escapeHtml(r.name)} 全部中标">
+    return `<div class="wb-row${extra}" style="--vc:${color}" onclick="focusVendor('${escapeHtml(r.name)}')" title="点击筛选 ${escapeHtml(r.name)} 全部中标；累计 ${r.count} 单 / ${Math.round(r.amt).toLocaleString()} 万元 / 覆盖 ${r.banks.size} 家机构${cc>0?'；本期 '+cc+' 单':''}">
       <div class="wb-name"><span class="wb-dot"></span><span>${escapeHtml(r.name)}</span></div>
       <div class="wb-track"><div class="wb-fill" style="width:${pct}%"></div></div>
-      <div class="wb-meta"><b>${r.count}</b>条<span class="amt">${amtTxt}</span> · ${r.banks.size}行${curTag}</div>
+      <div class="wb-meta"><b>${r.count}</b>条<span class="amt">${amtTxt}</span> · ${r.banks.size}家</div>
+      ${curTag}
     </div>`;
   }).join('');
   const btn = document.getElementById('warExpand');
